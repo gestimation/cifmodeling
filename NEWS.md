@@ -1,17 +1,29 @@
-# cifmodeling (development version)
+# cifmodeling 1.2.7
 
 * `ciftest(test = "maxcombo")` (alias `"m"`) combines augmented scores for two groups with a
   competing-risk outcome. Its defaults are a two-sided test and Fleming–Harrington
   directions `(0, 0)`, `(2, 0)`, and `(0, 1)`. Use `alternative` for a one-sided
   test and `code.exposure.ref` to specify the reference group.
   MaxCombo computes joint normal probabilities internally.
+  The alias `"m"` warns because it selected the multiple-direction
+  quadratic-form test in 1.2.4. Use `test = "maxcombo"` to select
+  MaxCombo explicitly.
 * Use `ciftest(test = "ditzhaus")` or `test = "d"` for the quadratic-form test.
   Its default Fleming–Harrington directions are `(0, 0)`, `(0, 1)`, and `(2, 0)`.
+  To use the 1.2.4 weights, supply
+  `directions = list(early = c(2, 0), late = c(0, 2), unweighted = c(0, 0))`.
   The selectors `"multiple"` and `"multi"` were removed. Supplying
   `directions` still selects the quadratic-form test unless `test = "maxcombo"`.
   Use `component.test` to choose a component for the Ditzhaus test.
   The former `ciftest_mdir()` entry point is internal, and existing result
   objects keep their S3 methods.
+
+* `cifreport()` writes files only when an output path is supplied.
+* The Gallery vignette generates representative plots from its example code
+  when rebuilt from the source package.
+* `modelsummary::msummary()` uses `polyreg()` inference with either extraction
+  backend, including stored confidence intervals at the fitted level.
+* Shortened the `cifreport()`, `polyreg()`, and `cifpanel()` help examples.
 
 # cifmodeling 1.2.6
 
@@ -32,9 +44,8 @@
 * Added `cifreport()` for survival and competing-risk analyses, including
   baseline summaries with p-values, outcome definitions, fixed-time estimates
   and crude risk ratios, curve comparisons, and figures by exposure and subgroup.
-  The default output is Word with editable tables. `filename.cifreport` accepts
-  Word, PDF, and self-contained HTML filenames in one call, or `NULL` to return
-  results without writing files. Table percentages use one decimal place by default.
+  `filename.cifreport` accepts Word with editable tables, PDF, and self-contained
+  HTML filenames in one call. Table percentages use one decimal place by default.
 * `cifreport()` accepts a shared `outcome.type` with per-outcome overrides and
   uses the same automatic detection rule as `cifcurve()`. `cifplot.args` applies
   common figure settings across outcomes and subgroups.

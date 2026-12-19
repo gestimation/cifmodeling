@@ -9,9 +9,14 @@ vignette: >
 
 This gallery illustrates how to customize Kaplan–Meier survival curves and Aalen–Johansen cumulative incidence curves with `cifplot()` and `cifpanel()`. Each example focuses on selected display options. For a full analysis workflow, see [Worked examples](v5_examples.html); for tables and reports, see [Reporting results](v7_reporting_results.html).
 
-**Using this gallery.** The figures are saved images; their code chunks are not executed when the vignette is built. To reproduce a figure, run the setup chunk and its example in R. Some examples reuse objects created earlier. Interpret the tails of curves cautiously when few observations remain at risk; check the risk table before drawing conclusions about late changes.
+**Using this gallery.** The vignette runs selected examples to illustrate the main plotting options. To generate the other plots, run the setup and the corresponding example in R. Some examples reuse objects created earlier. Check the risk table before interpreting late changes when few observations remain at risk.
 
-```{r gallery-setup, eval=FALSE}
+```{r gallery-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.8, dpi = 96, out.width = "70%",
+                      fig.align = "center", message = FALSE)
+```
+
+```{r gallery-setup}
 library(cifmodeling)
 data("diabetes.complications", package = "cifmodeling")
 gallery_data <- diabetes.complications
@@ -32,23 +37,19 @@ In this dataset, `epsilon = 1` denotes diabetic retinopathy, `epsilon = 2` denot
 
 With `outcome.type = "survival"`, `cifplot()` displays Kaplan–Meier survival probabilities, including a risk table and censoring marks by default.
 
-```{r gallery-1-01, eval=FALSE}
+```{r gallery-1-01, fig.alt="Default Kaplan–Meier survival curves by fruit-intake group"}
 cifplot(Event(t,d) ~ fruitq1,
         data                    = gallery_data,
         outcome.type            = "survival")
 ```
 
-![Default Kaplan–Meier survival curves by fruit-intake group](fig/function-gallery-1-01-1.png){width=70%}
-
 With `outcome.type = "competing-risk"`, `cifplot()` instead displays the **cumulative incidence** of the selected event.
 
-```{r gallery-1-02, eval=FALSE}
+```{r gallery-1-02, fig.alt="Default cumulative incidence curves for diabetic retinopathy"}
 cifplot(Event(t,epsilon) ~ fruitq1,
         data                    = gallery_data,
         outcome.type            = "competing-risk")
 ```
-
-![Default cumulative incidence curves for diabetic retinopathy](fig/function-gallery-1-02-1.png){width=70%}
 
 ## 2. Show or hide information in the plot
 
@@ -63,11 +64,9 @@ cifplot(Event(t,epsilon) ~ fruitq1,
         add.censor.mark         = FALSE)
 ```
 
-![Cumulative incidence curves without pointwise confidence-interval ribbons, risk table, or censoring marks](fig/function-gallery-2-01-1.png){width=70%}
-
 Use `add.estimate.table = TRUE` to show CIF estimates and confidence intervals at selected times. Set `add.competing.risk.mark = TRUE` to mark competing events on the event-1 plot.
 
-```{r gallery-2-02, eval=FALSE}
+```{r gallery-2-02, fig.alt="Cumulative incidence with an estimate table and competing-event marks"}
 cifplot(Event(t,epsilon) ~ fruitq1,
         data                    = gallery_data,
         outcome.type            = "competing-risk",
@@ -76,8 +75,6 @@ cifplot(Event(t,epsilon) ~ fruitq1,
         add.censor.mark         = FALSE, 
         add.competing.risk.mark = TRUE)
 ```
-
-![Cumulative incidence with an estimate table and competing-event marks](fig/function-gallery-2-02-1.png){width=70%}
 
 Alternatively, `extract_time_to_event()` returns event-2 times as a named list. Pass that list to `competing.risk.time` when event times are prepared separately. With this dataset, the displayed figure is the same as in the preceding example.
 
@@ -120,8 +117,6 @@ cifplot(Event(t, epsilon) ~ fruitq1,
         competing.risk.time       = time_to_event)
 ```
 
-![Open-circle marks for competing events and circle symbols in the estimate table](fig/function-gallery-2-04-1.png){width=70%}
-
 ## 3. Annotate an estimated effect
 
 `effect_label.polyreg()` formats an estimate from `polyreg()` for use as a plot annotation. Add it with `ggplot2::annotate()`. Here the eight-year RR compares Q2–Q4 with Q1 as the reference group—the **reverse comparison** of the Q1-versus-Q2–Q4 RRs in [Direct polytomous regression](v2_polyreg.html) and [Worked examples](v5_examples.html). For the same event, time, and population, reversing the comparison gives the reciprocal RR. The annotation comes from the fitted regression model, **not** from visual inspection of the curves.
@@ -148,8 +143,6 @@ output4 <- output3$plot + ggplot2::annotate("text", x=6, y=0.8,
 print(output4)
 ```
 
-![A fitted eight-year risk ratio added to a cumulative incidence plot](fig/function-gallery-3-01-1.png){width=70%}
-
 ## 4. Arrange multiple panels
 
 With `panel.per.variable = TRUE`, `cifplot()` creates a panel for each grouping variable in the formula.
@@ -161,18 +154,14 @@ cifplot(Event(t,epsilon) ~ fruitq + fruitq1,
         panel.per.variable        = TRUE)
 ```
 
-![Two panels comparing fruit-intake groupings](fig/function-gallery-4-01-1.png){width=70%}
-
 With `panel.per.event = TRUE`, `cifplot()` displays each competing event in a separate panel.
 
-```{r gallery-4-02, eval=FALSE}
+```{r gallery-4-02, fig.alt="Separate cumulative incidence panels for retinopathy and macrovascular complications"}
 cifplot(Event(t,epsilon) ~ fruitq1,
         data                      = gallery_data,
         outcome.type              = "competing-risk",
         panel.per.event           = TRUE)
 ```
-
-![Separate cumulative incidence panels for retinopathy and macrovascular complications](fig/function-gallery-4-02-1.png){width=70%}
 
 For survival outcomes, `panel.censoring = TRUE` adds the censoring distribution alongside the event-free survival curves.
 
@@ -183,13 +172,11 @@ cifplot(Event(t,d) ~ fruitq1,
         panel.censoring           = TRUE)
 ```
 
-![Panels for event-free survival and censoring](fig/function-gallery-4-03-1.png){width=70%}
-
 ## 5. Add a zoomed-in view
 
 When cumulative incidence is low, a narrower vertical scale can make differences easier to see. In `cifpanel()`, `inset.panel = TRUE` places the zoomed view inside the main plot. Each `code.events` entry specifies the event of interest, competing event, and censoring code, in that order. Both views below use event 2 as the event of interest.
 
-```{r gallery-5-01, eval=FALSE}
+```{r gallery-5-01, fig.alt="An inset panel zooming into the macrovascular complication CIF"}
 output5 <- cifpanel(
  title.plot = c("Fruit intake and macrovascular complications", "Zoomed-in view"),
  inset.panel           = TRUE,
@@ -211,8 +198,6 @@ output5 <- cifpanel(
 print(output5)
 ```
 
-![An inset panel zooming into the macrovascular complication CIF](fig/function-gallery-5-01-1.png){width=70%}
-
 ## 6. Customize fonts, styles, and palettes
 
 Adjust `font.size` and `font.size.risk.table` to change text sizes in the plot and risk table. Labels, styles, and palettes change the presentation without changing the estimated curves.
@@ -226,9 +211,7 @@ cifplot(Event(t,epsilon) ~ fruitq,
         font.size.risk.table      = 3)
 ```
 
-![Larger curve labels with a compact risk table](fig/function-gallery-6-01-1.png){width=70%}
-
-The next code block applies four built-in styles to the same four-group CIF plot. The saved figures appear in the same order.
+The next code block applies four built-in styles to the same four-group CIF plot.
 
 ```{r gallery-6-02, eval=FALSE}
 cifplot(Event(t,epsilon) ~ fruitq,
@@ -264,13 +247,6 @@ cifplot(Event(t,epsilon) ~ fruitq,
 ```
 
 
-![Bold style with serif font and blue palette](fig/function-gallery-6-02-1.png){width=70%}
-
-![Framed style with serif font, line types, and grayscale palette](fig/function-gallery-6-02-2.png){width=70%}
-
-![Gray style with monospace font](fig/function-gallery-6-02-3.png){width=70%}
-
-![ggsurvfit style with monospace font and warm palette](fig/function-gallery-6-02-4.png){width=70%}
 ## 7. Change labels and axes
 
 Use `label.strata` for legend labels, `level.strata` to associate those labels with group values, and `order.strata` to control display order. Explicit mappings avoid dependence on alphabetical ordering.
@@ -286,11 +262,9 @@ cifplot(Event(t,d) ~ fruitq1,
         order.strata              = c("Q1", "Q2 to Q4"))
 ```
 
-![Kaplan–Meier curves with custom group labels and legend order](fig/function-gallery-7-01-1.png){width=70%}
-
 Set `type.y = "risk"` to show the composite-event probability rather than event-free survival. Use the axis arguments to set the displayed range and tick marks.
 
-```{r gallery-7-02, eval=FALSE}
+```{r gallery-7-02, fig.alt="Composite-event risk curve with customized axis ranges and ticks"}
 cifplot(Event(t,d) ~ fruitq1,
         data                      = gallery_data,
         outcome.type              = "survival",
@@ -307,8 +281,6 @@ cifplot(Event(t,d) ~ fruitq1,
         use.coord.cartesian       = TRUE) 
 ```
 
-![Composite-event risk curve with customized axis ranges and ticks](fig/function-gallery-7-02-1.png){width=70%}
-
 ## 8. Use a complementary log–log scale
 
 For survival outcomes, `type.y = "cloglog"` uses a complementary log–log **plotting scale**, not the `conf.type = "log-log"` CI transformation. Roughly parallel curves may be consistent with proportional hazards, but this display is **not a formal test**. Interpret the plot cautiously when few subjects remain at risk.
@@ -319,8 +291,6 @@ cifplot(Event(t,d) ~ fruitq1,
         outcome.type              = "survival",
         type.y                    = "cloglog")
 ```
-
-![Complementary log–log display of survival curves](fig/function-gallery-8-01-1.png){width=70%}
 
 ## Further reading
 

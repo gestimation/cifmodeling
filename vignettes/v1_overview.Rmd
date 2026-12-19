@@ -121,7 +121,7 @@ groups. This differs from testing an RR at eight years. For competing risks,
 `ciftest()` defaults to an *augmented score test*; `test = "gray"` requests
 the classical Gray test. See [Tests of cumulative incidence functions](v3_gray_extensions.html)
 for other options, including the Ditzhaus quadratic-form test
-(`test = "ditzhaus"`) and MaxCombo (`test = "maxcombo"` or `"m"`).
+(`test = "ditzhaus"`) and MaxCombo (`test = "maxcombo"`).
 
 To estimate an **eight-year risk ratio**, use `polyreg()`. The exposure is
 specified separately from the outcome and the other covariates:
@@ -254,8 +254,7 @@ CRAN:
 remotes::install_github("gestimation/cifmodeling")
 ```
 
-For example, `cifreport()` is available in the GitHub development source
-but was not exported in CRAN version 1.2.4. Check your installation with:
+The `cifreport()` function was added in version 1.2.5. Check your installation with:
 
 ```r
 packageVersion("cifmodeling")

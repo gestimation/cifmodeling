@@ -71,6 +71,21 @@ test_that("msummary displays exponentiated polyreg confidence intervals directly
   }
 })
 
+test_that("the parameters backend supports the competing event without intervals", {
+  skip_if_not_installed("parameters")
+  fit <- reporting_polyreg_fixture()
+  td <- generics::tidy(fit, event = "event2", conf.int = FALSE, exponentiate = TRUE)
+  extracted <- parameters::model_parameters(fit, ci = NULL, event = "event2",
+                                             exponentiate = TRUE)
+
+  expect_identical(extracted$Parameter, td$term)
+  expect_identical(extracted$Coefficient, td$estimate)
+  expect_identical(extracted$SE, td$std.error)
+  expect_identical(extracted$z, td$statistic)
+  expect_identical(extracted$p, td$p.value)
+  expect_false(any(c("CI", "CI_low", "CI_high") %in% names(extracted)))
+})
+
 test_that("omitting BCa intervals does not reconstruct them or block SE selection", {
   f <- reporting_polyreg_fixture()
   f$outcome.type <- "proportional-competing-risk"

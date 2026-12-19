@@ -56,6 +56,9 @@
 #'   (alias `"d"`) runs the quadratic-form test with default directions
 #'   `(rho, gamma) = (0, 0), (0, 1), (2, 0)`. `"maxcombo"` (alias `"m"`) uses
 #'   augmented scores with default directions `(0, 0), (2, 0), (0, 1)`.
+#'   The alias `"m"` warns because it selected the multiple-direction
+#'   quadratic-form test in version 1.2.4. Use `"maxcombo"` to select
+#'   MaxCombo explicitly.
 #'   `"score"` uses the
 #'   null score-IID variance; for competing-risk outcomes it may use censoring
 #'   Kaplan--Meier strata.
@@ -242,6 +245,14 @@ ciftest <- function(
     if (!is.null(legacy_augmentation)) {
       stop(
         "Use the multiple-direction test without the removed `augmentation` argument.",
+        call. = FALSE
+      )
+    }
+    if (test_key == "m") {
+      warning(
+        '`test = "m"` now selects MaxCombo. ',
+        "In cifmodeling 1.2.4 it selected the multiple-direction quadratic-form test. ",
+        'Use `test = "maxcombo"` to select MaxCombo explicitly.',
         call. = FALSE
       )
     }

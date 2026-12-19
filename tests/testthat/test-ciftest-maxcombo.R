@@ -33,19 +33,25 @@ testthat::test_that("MaxCombo defaults to 00+20+01 and reverses one-sided tests 
   testthat::expect_equal(greater$p.value, rev_less$p.value, tolerance = 1e-12)
   testthat::expect_equal(two$p.value, rev_two$p.value, tolerance = 1e-12)
   testthat::expect_output(print(less), "Treatment vs Control, alternative = less")
-  ref_less <- ciftest(form, dat, test = "m", alternative = "less", code.exposure.ref = "Treatment")
+  ref_less <- ciftest(form, dat, test = "maxcombo", alternative = "less", code.exposure.ref = "Treatment")
   testthat::expect_equal(ref_less$p.value, greater$p.value, tolerance = 1e-12)
   testthat::expect_equal(generics::tidy(less)$p.value, less$p.value)
 })
 
-testthat::test_that("m selects MaxCombo and code.exposure.ref controls the contrast", {
+testthat::test_that("m warns and selects MaxCombo for the requested contrast", {
   dat <- maxcombo_test_data()
   dat$group <- as.integer(dat$group) - 1L
   attr(dat$group, "labels") <- c(Control = 0L, Treatment = 1L)
   form <- Event(time, status) ~ group
   for (alternative in c("two.sided", "less", "greater")) {
-    fit <- ciftest(form, dat, test = "m", alternative = alternative, code.exposure.ref = 1L)
-    full <- ciftest(form, dat, test = "maxcombo", alternative = alternative, code.exposure.ref = "1")
+    testthat::expect_warning(
+      fit <- ciftest(form, dat, test = "m", alternative = alternative, code.exposure.ref = 1L),
+      "now selects MaxCombo.*1[.]2[.]4.*quadratic-form test"
+    )
+    testthat::expect_warning(
+      full <- ciftest(form, dat, test = "maxcombo", alternative = alternative, code.exposure.ref = "1"),
+      NA
+    )
     opposite <- switch(alternative, two.sided = "two.sided", less = "greater", greater = "less")
     default <- ciftest(form, dat, test = "maxcombo", alternative = opposite)
     testthat::expect_identical(fit$test.requested, "maxcombo")
@@ -58,12 +64,12 @@ testthat::test_that("m selects MaxCombo and code.exposure.ref controls the contr
     testthat::expect_identical(fit$data, dat)
   }
   reversed <- transform(dat, group = factor(group, levels = c(1, 0)))
-  fit <- ciftest(form, reversed, test = "m", alternative = "less", code.exposure.ref = 0)
+  fit <- ciftest(form, reversed, test = "maxcombo", alternative = "less", code.exposure.ref = 0)
   default <- ciftest(form, dat, test = "maxcombo", alternative = "less")
   testthat::expect_equal(fit$p.value, default$p.value, tolerance = 1e-12)
-  testthat::expect_error(ciftest(form, dat, test = "m", code.exposure.ref = 2),
+  testthat::expect_error(ciftest(form, dat, test = "maxcombo", code.exposure.ref = 2),
                          "must match a group in the analysis data")
-  testthat::expect_error(ciftest(form, dat, test = "m", code.exposure.ref = c(0, 1)),
+  testthat::expect_error(ciftest(form, dat, test = "maxcombo", code.exposure.ref = c(0, 1)),
                          "must be one non-missing exposure code or level")
   testthat::expect_error(ciftest(form, dat, test = "ditzhaus", code.exposure.ref = 0),
                          'requires `test = "maxcombo"`')

@@ -298,10 +298,11 @@
 #'
 #' @examples
 #' data(diabetes.complications)
+#' cohort <- head(diabetes.complications, 120)
 #' output <- polyreg(
 #'   nuisance.model = Event(t, epsilon) ~ +1,
 #'   exposure = "fruitq1",
-#'   data = diabetes.complications,
+#'   data = cohort,
 #'   effect.measure1 = "RR",
 #'   effect.measure2 = "RR",
 #'   time.point = 8,
@@ -313,11 +314,7 @@
 #' nobs(output)
 #' summary(output)
 #'
-#' if (requireNamespace("gtsummary", quietly = TRUE) &&
-#'     utils::packageVersion("gtsummary") >= "2.6.1") {
-#'   gtsummary::tbl_regression(output, exponentiate = TRUE)
-#'   gtsummary::tbl_regression(output, exponentiate = TRUE, event = "event2")
-#' }
+#' # See vignette("v7_reporting_results") for event-specific regression tables.
 #'
 #' @name polyreg
 #' @section Lifecycle:

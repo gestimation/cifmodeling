@@ -417,7 +417,7 @@ uses `(0,0)`, `(2,0)`, and `(0,1)` by default.
 | `subset.condition` | `NULL` | Optional condition selecting observations for analysis. |
 | `na.action` | `na.omit` | Function used to handle missing values. |
 | `outcome.type` | `"auto"` | `"auto"` chooses the outcome type; or specify `"survival"` or `"competing-risk"`. |
-| `test` | `"auto"` | `"auto"` chooses log-rank (survival) or augmented score (competing risks). `"ditzhaus"` (or `"d"`) selects the quadratic-form test. `"maxcombo"` (or `"m"`) selects MaxCombo with augmented scores for two groups with competing risks. |
+| `test` | `"auto"` | `"auto"` chooses log-rank (survival) or augmented score (competing risks). `"ditzhaus"` (or `"d"`) selects the quadratic-form test. `"maxcombo"` selects MaxCombo with augmented scores for two groups with competing risks. The alias `"m"` selects MaxCombo with a migration warning. |
 | `code.event1` | `1` | Code for the primary event. |
 | `code.event2` | `2` | Code for the competing event. |
 | `code.censoring` | `0` | Code for censoring. |
@@ -452,8 +452,7 @@ the joint normal distribution of the standardized scores.
 Generate baseline, event, curve, and risk-ratio tables, together with plots and a
 report. See [Reporting results](v7_reporting_results.html).
 
-**Omitting** `filename.cifreport` creates a dated Word report; **explicitly setting it
-to `NULL`** returns results without saving a file.
+The function returns results in R by default. Supply `filename.cifreport` to save a report.
 
 ### Population and outcomes
 
@@ -485,9 +484,9 @@ to `NULL`** returns results without saving a file.
 
 | Argument | Default | Purpose |
 |:---|:---|:---|
-| `filename.cifreport` | `NULL` | Omitted: dated Word report. Explicit `NULL`: no file. Otherwise, one or more `.docx`, `.pdf`, or `.html` paths. |
+| `filename.cifreport` | `NULL` | Output paths ending in `.docx`, `.pdf`, `.html`, or `.htm`. The default returns results without saving a file. |
 | `title` | `NULL` | Report title; if omitted, includes data name and current date. |
-| `data.name` | `NULL` | Dataset name used in the default output filename and title. |
+| `data.name` | `NULL` | Dataset name used in the default title. |
 | `output.file` | `NULL` | Legacy name for `filename.cifreport`; do not pass both. |
 
 The report supports unweighted, right-censored data with one row per subject. File

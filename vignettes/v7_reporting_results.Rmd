@@ -17,9 +17,8 @@ Choose the reporting workflow that matches your analysis:
 
 The examples generate and interpret tables and figures. Code using `gtsummary`
 requires version 2.6.1 or later; the regression tables also require `broom.helpers`
-1.20.0 or later. **Version note (2026-11-16):** `cifreport()` is available in the
-GitHub development version of `cifmodeling` but is not exported by CRAN release 1.2.4.
-The `cifreport()` examples run only if the function is available. The other
+1.20.0 or later. `cifreport()` was added in version 1.2.5. Its examples run only
+if the function is available. The other
 table-formatting examples do not require it. Check your installation with `"cifreport" %in% getNamespaceExports("cifmodeling")`. For an end-to-end analysis, see [Worked
 examples](v5_examples.html); for plots, see [Gallery](v6_gallery.html).
 
@@ -44,9 +43,8 @@ for inspection in R.
 
 ### Create an editable Word report
 
-Supply a dataset, outcome definition, and grouping variable; `cifreport()`
-performs the analysis and saves the report. This short example is not executed
-during the vignette build because it would write a file:
+Supply a dataset, outcome definition, grouping variable, and output filename
+to save an editable Word report.
 
 ```{r reporting-save-file, eval=FALSE}
 data("diabetes.complications", package = "cifmodeling")
@@ -58,7 +56,7 @@ cifreport(
   )),
   exposure = "fruitq1",
   characteristics = c("age", "sex"),
-  filename.cifreport = "diabetes-report.docx"
+  filename.cifreport = file.path(tempdir(), "diabetes-report.docx")
 )
 ```
 
@@ -96,16 +94,14 @@ report <- cifreport(
       time.point = c(3, 8)
     )
   ),
-  overall = TRUE,
-  filename.cifreport = NULL
+  overall = TRUE
 )
 
 # Estimated probabilities at the requested time points (Table 3)
 report$tables$All[["Fruit intake"]]$table3
 ```
 
-Setting `filename.cifreport = NULL` computes the results **without saving a
-file**, allowing you to inspect them before export. The returned
+By default, `cifreport()` computes the results without writing a file. The returned
 `report$status` data frame records skipped analyses, warnings, and failures. A
 failure in one analysis does not necessarily stop the others.
 
@@ -113,10 +109,8 @@ failure in one analysis does not necessarily stop the others.
 head(report$status)
 ```
 
-Omit `filename.cifreport` to save a date-stamped Word report in the working
-directory. Set it to `NULL` to inspect results without writing a file. You can
-specify separate time points and probability scales for each outcome, as in
-the example above.
+You can specify separate time points and probability scales for each outcome,
+as in the example above.
 
 ### View results from the report
 

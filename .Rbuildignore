@@ -21,3 +21,4 @@
 ^tmp$
 ^Rplots\.pdf$
 ^tests/testthat/Rplots\.pdf$
+^vignettes/fig/function-gallery-.*\.png$

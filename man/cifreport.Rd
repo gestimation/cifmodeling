@@ -56,8 +56,7 @@ expression. Missing condition values are excluded. \code{NULL} includes all rows
 \item{filename.cifreport}{One or more paths ending in \code{.docx}, \code{.pdf},
 \code{.html}, or \code{.htm}. Relative paths are resolved from the working directory.
 Parent directories must exist. Existing files are overwritten after rendering.
-If omitted, saves \verb{yyyymmdd_<data.name>_analysis_report.docx} in the working
-directory. Supply \code{NULL} to return the results without writing any files.
+The default, \code{NULL}, returns the results without writing files.
 Multiple filenames share one analysis. Word output uses editable tables
 with 9-point text and requires the \code{xml2} and \code{zip} packages.
 PDF requires Chrome, Chromium, or Microsoft Edge. Set the \code{CIFREPORT_BROWSER}
@@ -83,8 +82,8 @@ level for all exposures or a named vector/list keyed by exposure section
 labels. A reference in an exposure definition takes precedence. By
 default the first observed factor level is the reference.}
 
-\item{data.name}{Dataset name used in the default filename and title. By default it
-uses the supplied data object's name, or \code{"data"} for an inline expression.}
+\item{data.name}{Dataset name used in the default title. By default it uses
+the supplied data object's name, or \code{"data"} for an inline expression.}
 
 \item{subgroup}{Name of one categorical column. In addition to the analysis
 population as a whole, the report includes each observed level of this
@@ -175,11 +174,12 @@ event code. File output requires optional reporting packages and Pandoc. See
 if (requireNamespace("gtsummary", quietly = TRUE) &&
     utils::packageVersion("gtsummary") >= "2.6.1") {
   data(diabetes.complications)
+  cohort <- head(subset(diabetes.complications, fruitq1 == 0), 80)
   report <- cifreport(
-    diabetes.complications,
+    cohort,
     outcomes = list(Retinopathy = list(time = "t", event = "epsilon")),
-    exposure = "fruitq1", characteristics = c("age", "sex"),
-    time.point = 8, filename.cifreport = NULL
+    exposure = "fruitq1", time.point = 8,
+    cifplot.args = list(add.risktable = FALSE)
   )
 }
 }

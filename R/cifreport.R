@@ -57,15 +57,14 @@
 #' @param filename.cifreport One or more paths ending in `.docx`, `.pdf`,
 #'   `.html`, or `.htm`. Relative paths are resolved from the working directory.
 #'   Parent directories must exist. Existing files are overwritten after rendering.
-#'   If omitted, saves `yyyymmdd_<data.name>_analysis_report.docx` in the working
-#'   directory. Supply `NULL` to return the results without writing any files.
+#'   The default, `NULL`, returns the results without writing files.
 #'   Multiple filenames share one analysis. Word output uses editable tables
 #'   with 9-point text and requires the `xml2` and `zip` packages.
 #'   PDF requires Chrome, Chromium, or Microsoft Edge. Set the `CIFREPORT_BROWSER`
 #'   environment variable to the browser executable if it is not found automatically.
 #' @param output.file Older name for `filename.cifreport`. Supply only one.
-#' @param data.name Dataset name used in the default filename and title. By default it
-#'   uses the supplied data object's name, or `"data"` for an inline expression.
+#' @param data.name Dataset name used in the default title. By default it uses
+#'   the supplied data object's name, or `"data"` for an inline expression.
 #' @param title Report title. The default is
 #'   `Statistical Analysis Report of <data.name> on <yyyymmdd>`.
 #' @param overall Include an overall column in Table 1 when there are multiple
@@ -124,11 +123,12 @@
 #' if (requireNamespace("gtsummary", quietly = TRUE) &&
 #'     utils::packageVersion("gtsummary") >= "2.6.1") {
 #'   data(diabetes.complications)
+#'   cohort <- head(subset(diabetes.complications, fruitq1 == 0), 80)
 #'   report <- cifreport(
-#'     diabetes.complications,
+#'     cohort,
 #'     outcomes = list(Retinopathy = list(time = "t", event = "epsilon")),
-#'     exposure = "fruitq1", characteristics = c("age", "sex"),
-#'     time.point = 8, filename.cifreport = NULL
+#'     exposure = "fruitq1", time.point = 8,
+#'     cifplot.args = list(add.risktable = FALSE)
 #'   )
 #' }
 #' @seealso [cifcurve()], [cifplot()], [polyreg()], [ciftest()]
@@ -169,8 +169,7 @@ cifreport <- function(data, outcomes, exposure, characteristics = character(),
   ), "cifplot.args")
   if (!.cifreport_string(title)) stop("`title` must be a nonempty string.", call. = FALSE)
   if (missing(filename.cifreport)) {
-    filename.cifreport <- if (missing(output.file)) .cifreport_filename(data.name, date) else
-      output.file %||% .cifreport_filename(data.name, date, extension = "html")
+    filename.cifreport <- output.file
   } else if (!missing(output.file)) {
     stop("Supply only one of `filename.cifreport` and `output.file`.", call. = FALSE)
   }
@@ -214,11 +213,6 @@ cifreport <- function(data, outcomes, exposure, characteristics = character(),
 
 .cifreport_string <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
-}
-
-.cifreport_filename <- function(data.name, date = format(Sys.Date(), "%Y%m%d"), extension = "docx") {
-  safe_name <- gsub('[<>:"/\\\\|?*[:cntrl:]]', "_", data.name)
-  paste0(date, "_", safe_name, "_analysis_report.", extension)
 }
 
 .cifreport_paths <- function(paths) {

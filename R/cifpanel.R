@@ -200,51 +200,33 @@
 #'
 #' @examples
 #' data(diabetes.complications)
+#' cohort <- head(diabetes.complications, 120)
 #' output1 <- cifpanel(
 #'   title.panel = "A comparison of cumulative incidence of competing events",
 #'   rows.columns.panel = c(1,2),
 #'   formula = Event(t, epsilon) ~ fruitq,
-#'   data = diabetes.complications,
+#'   data = cohort,
 #'   outcome.type = "competing-risk",
 #'   code.events = list(c(1,2,0), c(2,1,0)),
 #'   label.y = c("Diabetic retinopathy", "Macrovascular complications"),
 #'   label.x = "Years from registration",
 #'   subtitle.panel = "Stratified by fruit intake",
-#'   caption.panel  = "Data: diabetes.complications",
+#'   caption.panel  = "Data: first 120 observations from diabetes.complications",
 #'   title.plot = c("Diabetic retinopathy", "Macrovascular complications"),
 #'   legend.position = "bottom",
 #'   legend.collect=TRUE
 #' )
 #' print(output1)
 #'
-#' output2 <- cifplot(Event(t,epsilon) ~ fruitq,
-#'                    data = diabetes.complications,
-#'                    outcome.type="competing-risk",
-#'                    code.event1=2,
-#'                    code.event2=1,
-#'                    add.conf = FALSE,
-#'                    add.risktable = FALSE,
-#'                    label.y="CIF of macrovascular complications",
-#'                    label.x="Years from registration")
-#' output3 <- cifplot(Event(t,epsilon) ~ fruitq,
-#'                    data = diabetes.complications,
-#'                    outcome.type="competing-risk",
-#'                    code.event1=2,
-#'                    code.event2=1,
-#'                    add.conf = FALSE,
-#'                    add.risktable = FALSE,
-#'                    label.y="",
-#'                    label.x="",
-#'                    limits.y=c(0,0.15))
-#' output4 <- list(a = output2$plot, b = output3$plot)
-#' output5 <- cifpanel(plots = output4,
+#' # Reuse the two event-specific plots in an inset layout.
+#' inset <- cifpanel(plots = output1$list.plot,
 #'          inset.panel = TRUE,
 #'          inset.left = 0.40, inset.bottom = 0.45,
 #'          inset.right = 1.00, inset.top = 0.95,
 #'          inset.align.to = "plot",
 #'          inset.legend.position = "none",
 #'          legend.position = "bottom")
-#' print(output5)
+#' print(inset)
 #'
 #' @importFrom ggplot2 ggplot theme_void ggsave theme element_text labs
 #' @importFrom patchwork wrap_plots plot_layout inset_element plot_annotation

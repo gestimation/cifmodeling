@@ -173,17 +173,18 @@ score and covariance calculation. For survival outcomes, you can use
 
 ## Run MaxCombo with `test = "maxcombo"`
 
-For two groups with competing risks, `test = "maxcombo"` (or `"m"`) combines
+For two groups with competing risks, `test = "maxcombo"` combines
 augmented scores using FH(0,0), FH(2,0), and FH(0,1) by default. Supply
 `directions` to change the weights. The default two-sided test uses the
-largest absolute standardized score and a joint normal reference.
+largest absolute standardized score and a joint normal reference. The alias
+`"m"` selects MaxCombo and warns about its changed meaning since version 1.2.4.
 
 ```{r test-maxcombo}
 fit_maxcombo <- ciftest(
   Event(t, epsilon) ~ fruitq1,
   data = diabetes.complications,
   outcome.type = "competing-risk",
-  test = "m",
+  test = "maxcombo",
   code.exposure.ref = 0
 )
 fit_maxcombo

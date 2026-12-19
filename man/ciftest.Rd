@@ -59,6 +59,9 @@ choices are outcome-specific single-direction presets. \code{"ditzhaus"}
 (alias \code{"d"}) runs the quadratic-form test with default directions
 \verb{(rho, gamma) = (0, 0), (0, 1), (2, 0)}. \code{"maxcombo"} (alias \code{"m"}) uses
 augmented scores with default directions \verb{(0, 0), (2, 0), (0, 1)}.
+The alias \code{"m"} warns because it selected the multiple-direction
+quadratic-form test in version 1.2.4. Use \code{"maxcombo"} to select
+MaxCombo explicitly.
 \code{"score"} uses the
 null score-IID variance; for competing-risk outcomes it may use censoring
 Kaplan--Meier strata.}

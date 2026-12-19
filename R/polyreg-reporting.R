@@ -29,6 +29,23 @@
   c(meta[c("exposure", "levels", "label", "level.labels")], part, list(event = event))
 }
 
+# Use the same inference for both extraction backends in modelsummary.
+#' @exportS3Method parameters::model_parameters
+model_parameters.polyreg <- function(model, ci = 0.95, exponentiate = FALSE,
+                                     effects = "fixed", verbose = TRUE, ...) {
+  tidy <- tidy.polyreg(model, conf.int = !is.null(ci), conf.level = ci,
+                      exponentiate = exponentiate, ...)
+  out <- data.frame(Parameter = tidy$term, Coefficient = tidy$estimate,
+                    SE = tidy$std.error, z = tidy$statistic, p = tidy$p.value,
+                    event = tidy$event)
+  if (!is.null(ci)) {
+    out$CI <- ci
+    out$CI_low <- tidy$conf.low
+    out$CI_high <- tidy$conf.high
+  }
+  out
+}
+
 #' @rdname polyreg-methods
 #' @exportS3Method gtsummary::tbl_regression
 tbl_regression.polyreg <- function(x, ..., event = c("event1", "event2")) {
