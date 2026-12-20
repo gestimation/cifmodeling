@@ -1,3 +1,9 @@
+# cifmodeling 1.2.8
+
+* Fixed interval-censored risk and estimate tables on the standard PDF device.
+  The tables draw stratum markers as shapes and display unavailable estimates
+  as `NA`.
+
 # cifmodeling 1.2.7
 
 * `ciftest(test = "maxcombo")` (alias `"m"`) combines augmented scores for two groups with a

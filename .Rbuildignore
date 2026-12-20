@@ -21,4 +21,5 @@
 ^tmp$
 ^Rplots\.pdf$
 ^tests/testthat/Rplots\.pdf$
-^vignettes/fig/function-gallery-.*\.png$
+^vignettes/[0-9]{8}_cohort_analysis_report\.docx$
+^vignettes/fig/.*\.png$

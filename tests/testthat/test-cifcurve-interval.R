@@ -77,6 +77,10 @@ test_that("cifplot draws interpolated segments and exact jumps from a saved inte
 })
 
 test_that("interval plots align confirmed counts and point estimates to the axis breaks", {
+  pdf_path <- tempfile(fileext = ".pdf")
+  grDevices::pdf(pdf_path, encoding = "ISOLatin1.enc")
+  on.exit(unlink(pdf_path), add = TRUE, after = TRUE)
+  on.exit(grDevices::dev.off(), add = TRUE, after = FALSE)
   d <- data.frame(
     l = c(0, 4, 0, 8, 0, 2, 0, 7), r = c(2, 4, 6, Inf, 2, 2, 4, Inf),
     epsilon = rep(c(1, 1, 2, 0), 2), group = rep(c("A", "B"), each = 4)
@@ -91,14 +95,24 @@ test_that("interval plots align confirmed counts and point estimates to the axis
   as_text <- function(g) {
     c(g$label, unlist(lapply(c(g$grobs, g$children), as_text), use.names = FALSE))
   }
+  as_shapes <- function(g) {
+    c(g$pch, unlist(lapply(c(g$grobs, g$children), as_shapes), use.names = FALSE))
+  }
   g <- patchwork::patchworkGrob(out$patchwork)
   panels <- g$layout[grepl("^panel_patch-[123]$", g$layout$name), ]
   expect_equal(length(unique(panels$l)), 1L)
   expect_true(all(diff(panels$t) > 0))
   text <- as_text(g)
-  expect_true(all(c("Confirmed at risk", "Estimate", "\u25A0 Control", "\u25A0 Active",
-                    "0.12*", "\u2014",
+  expect_true(all(c("Confirmed at risk", "Estimate", "Control", "Active",
+                    "0.12*", "NA",
                     "* Interpolated assuming uniform allocation within the support interval.") %in% text))
+  expect_true(15L %in% as_shapes(g))
+  shapes <- c(circle = 16L, triangle = 17L)
+  for (symbol in names(shapes)) {
+    styled <- cifplot(fit, symbol.risk.table = symbol, add.censor.mark = FALSE)
+    expect_true(shapes[[symbol]] %in% as_shapes(patchwork::patchworkGrob(styled$patchwork)))
+  }
+  expect_no_warning(grid::grid.draw(g))
   endpoints <- cifplot(fit, add.estimate.table = TRUE, breaks.x = c(0, 2, 4, 8))
   endpoint.text <- as_text(patchwork::patchworkGrob(endpoints$patchwork))
   expect_false(any(startsWith(endpoint.text, "* Interpolated")))

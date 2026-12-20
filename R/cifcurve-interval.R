@@ -209,9 +209,9 @@ plot.cifcurve_interval <- function(x, ...) {
   info <- info[info$strata %in% order, , drop = FALSE]
   info$strata <- factor(info$strata, levels = rev(order))
   label.map <- stats::setNames(unname(labels), keys)
-  symbol <- switch(visual.info$symbol.risk.table %||% "",
-                   square = "\u25A0", circle = "\u25CF", triangle = "\u25B2", "")
-  if (length(order) > 1L && nzchar(symbol)) label.map[] <- paste(symbol, label.map)
+  shape <- switch(visual.info$symbol.risk.table %||% "",
+                  square = 15L, circle = 16L, triangle = 17L, NULL)
+  strata <- data.frame(strata = factor(order, levels = rev(order)))
   size <- visual.info$font.size.risk.table %||% 3
   stats <- list()
   interpolated <- info$estimate.status == "interpolated"
@@ -220,7 +220,7 @@ plot.cifcurve_interval <- function(x, ...) {
   }
   if (isTRUE(visual.info$add.estimate.table)) {
     estimate <- if (identical(attr(plot, "cifmodeling_interval_scale"), "risk")) info$cif else info$surv
-    stats[["Estimate"]] <- ifelse(is.na(estimate), "\u2014",
+    stats[["Estimate"]] <- ifelse(is.na(estimate), "NA",
                                   paste0(sprintf("%.2f", estimate), ifelse(interpolated, "*", "")))
   }
   .data <- NULL
@@ -229,13 +229,22 @@ plot.cifcurve_interval <- function(x, ...) {
     caption <- if (name == "Estimate" && any(interpolated)) {
       "* Interpolated assuming uniform allocation within the support interval."
     }
-    ggplot2::ggplot(info, ggplot2::aes(x = .data$time, y = .data$strata,
+    table <- ggplot2::ggplot(info, ggplot2::aes(x = .data$time, y = .data$strata,
                                          label = .data$value)) +
       ggplot2::geom_text(size = size, family = style.info$font.family) +
       ggplot2::scale_y_discrete(labels = if (length(fit$strata)) label.map else "") +
       ggplot2::labs(title = name, caption = caption) +
       plot_theme_risktable_font(font.family = style.info$font.family,
                                 plot.title.size = style.info$font.size)
+    if (length(order) > 1L && !is.null(shape)) {
+      # Draw the markers at the left edge without expanding the time scale.
+      table <- table +
+        ggplot2::geom_point(data = strata, mapping = ggplot2::aes(y = .data$strata),
+                            x = -Inf, shape = shape, size = 2, inherit.aes = FALSE) +
+        ggplot2::coord_cartesian(clip = "off") +
+        ggplot2::theme(axis.text.y = ggplot2::element_text(margin = ggplot2::margin(r = 6)))
+    }
+    table
   })
   aligned <- ggsurvfit::ggsurvfit_align_plots(c(list(plot), tables))
   patchwork::wrap_plots(aligned, ncol = 1L,

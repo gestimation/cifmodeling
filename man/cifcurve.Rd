@@ -250,7 +250,7 @@ summary returns the target-event \code{cif} and its complement \code{surv}. If
 positive mass remains in an unbounded support interval, times inside that
 interval return \code{NA} with \code{estimate.status = "unresolved_tail"}. With
 \code{extend = FALSE} times beyond each stratum's last observed bound are
-omitted. The fitted support masses are stored in \verb{reporting$curves}.
+omitted. The fitted support masses are stored in \code{reporting$curves}.
 Status is \code{"interpolated"} strictly inside a positive-mass finite support
 interval for the target cause, and \code{"estimated"} elsewhere when a point
 estimate is available.
